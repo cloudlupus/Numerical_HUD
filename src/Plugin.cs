@@ -4,6 +4,7 @@
 using System;
 using System.Collections.Generic;
 using BepInEx;
+using BepInEx.Configuration;
 using BepInEx.Logging;
 using HarmonyLib;
 using TMPro;
@@ -23,6 +24,7 @@ namespace Numerical_HUD
         internal static List<UITextObject> afflictions = [];
         internal static List<UITextObject> textToCleanup = [];
         private static ManualLogSource log = null!;
+        internal static ConfigEntry<float> configFontSize = null!;
 
 
         private void OnDestroy()
@@ -31,8 +33,8 @@ namespace Numerical_HUD
         }
         private void Awake()
         {
-
             Log = Logger;
+            configFontSize = Config.Bind("Display", "Font Size", 50f, "Customize the font size for HUD text.");
             Log.LogInfo($"Plugin {MyPluginInfo.PLUGIN_NAME} is loaded!");
         }
 
@@ -77,6 +79,7 @@ namespace Numerical_HUD
             staminatext = manager.hudCanvas.gameObject.AddComponent<UITextObject>();
             staminatext.Logger = Log;
             staminatext.FontObject = font;
+            staminatext.FontSize = configFontSize.Value;
             staminatext.Parent = manager.bar.staminaBar.gameObject;
             staminatext.TextName = "Stamina_Bar";
             staminatext.UpdateFunc = () =>
@@ -91,6 +94,7 @@ namespace Numerical_HUD
             extraStam = manager.hudCanvas.gameObject.AddComponent<UITextObject>();
             extraStam.Logger = Log;
             extraStam.FontObject = font;
+            extraStam.FontSize = configFontSize.Value;
             extraStam.Parent = manager.bar.extraBarStamina.gameObject;
             extraStam.TextName = "Extra_Stamina_Bar";
             extraStam.UpdateFunc = () =>
@@ -108,6 +112,7 @@ namespace Numerical_HUD
                 UITextObject afflictionText = manager.hudCanvas.gameObject.AddComponent<UITextObject>();
                 afflictionText.Logger = Log;
                 afflictionText.FontObject = font;
+                afflictionText.FontSize = configFontSize.Value;
                 afflictionText.Parent = affliction.gameObject;
                 afflictionText.TextName = $"{affliction.afflictionType}_Bar";
                 afflictionText.UpdateFunc = () =>
@@ -123,8 +128,11 @@ namespace Numerical_HUD
             UITextObject altitudeText = manager.hudCanvas.gameObject.AddComponent<UITextObject>();
             altitudeText.Logger = Log;
             altitudeText.FontObject = font;
+            altitudeText.FontSize = configFontSize.Value;
             altitudeText.Parent = manager.bar.maxStaminaBar.gameObject;
-            altitudeText.AdditionalTranslation = new Vector2(0, 75);
+            // Linear interpolation: at font 20 → offset 50, at font 50 → offset 75
+            float altitudeOffset = 50f + (configFontSize.Value - 20f) * (25f / 30f);
+            altitudeText.AdditionalTranslation = new Vector2(0, altitudeOffset);
             altitudeText.TextName = $"Altitude_Text";
             altitudeText.UpdateFunc = () =>
             {
