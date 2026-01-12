@@ -24,18 +24,20 @@ namespace Numerical_HUD
 
         public Vector2 AdditionalTranslation { get; set; } = Vector2.zero;
 
+        public float FontSize { get; set; } = 50f;
+
         private void Start()
         {
             textObject = textGameObject.AddComponent<TextMeshProUGUI>();
             textObject.text = "Init";
-            textObject.fontSize = 50;
+            textObject.fontSize = FontSize;
             textObject.color = Color.white;
             textObject.fontStyle = FontStyles.Normal;
             textObject.outlineColor = new Color(50, 50, 50);
             textObject.outlineWidth = 25;
             textObject.font = FontObject;
-            textObject.fontSizeMin = 50;
-            textObject.fontSizeMax = 50;
+            textObject.fontSizeMin = FontSize;
+            textObject.fontSizeMax = FontSize;
             textObject.horizontalAlignment = HorizontalAlignmentOptions.Center;
             textObject.verticalAlignment = VerticalAlignmentOptions.Capline;
             textObject.textWrappingMode = TextWrappingModes.NoWrap;
@@ -45,7 +47,7 @@ namespace Numerical_HUD
             textTransform = textGameObject.GetComponent<RectTransform>();
             textTransform.offsetMax = new Vector2(1, 1);
             textTransform.offsetMin = new Vector2(0, 0);
-            textTransform.sizeDelta = new Vector2(400, 50);
+            textTransform.sizeDelta = new Vector2(400, FontSize);
             textTransform.Translate(AdditionalTranslation.x, AdditionalTranslation.y, 0);
             Logger?.LogInfo($"UITextObject({TextName}) started");
 
