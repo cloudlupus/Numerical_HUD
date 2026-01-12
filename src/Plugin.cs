@@ -4,6 +4,7 @@
 using System;
 using System.Collections.Generic;
 using BepInEx;
+using BepInEx.Configuration;
 using BepInEx.Logging;
 using HarmonyLib;
 using TMPro;
@@ -23,6 +24,8 @@ namespace Numerical_HUD
         internal static List<UITextObject> afflictions = [];
         internal static List<UITextObject> textToCleanup = [];
         private static ManualLogSource log = null!;
+        internal static ConfigEntry<bool> configShowAltitude = null!;
+        internal static ConfigEntry<float> configAltitudeMinHeight = null!;
 
 
         private void OnDestroy()
@@ -31,8 +34,9 @@ namespace Numerical_HUD
         }
         private void Awake()
         {
-
             Log = Logger;
+            configShowAltitude = Config.Bind("Display", "Show Altitude", true, "Show the altitude display above the stamina bar.");
+            configAltitudeMinHeight = Config.Bind("Display", "Minimum Height", 0f, "Only show altitude when above this height in meters. Set to 0 to always show.");
             Log.LogInfo($"Plugin {MyPluginInfo.PLUGIN_NAME} is loaded!");
         }
 
@@ -120,15 +124,22 @@ namespace Numerical_HUD
         }
         private void CreateAltitudeText(TMP_FontAsset font, GUIManager manager, Character localChar)
         {
+            if (!configShowAltitude.Value) return;
+
             UITextObject altitudeText = manager.hudCanvas.gameObject.AddComponent<UITextObject>();
             altitudeText.Logger = Log;
             altitudeText.FontObject = font;
             altitudeText.Parent = manager.bar.maxStaminaBar.gameObject;
             altitudeText.AdditionalTranslation = new Vector2(0, 75);
-            altitudeText.TextName = $"Altitude_Text";
+            altitudeText.TextName = "Altitude_Text";
             altitudeText.UpdateFunc = () =>
             {
-                return $"Altitude: {Math.Floor(localChar.refs.stats.heightInUnits)} ({Math.Floor(localChar.refs.stats.heightInMeters)}M)";
+                float heightInMeters = localChar.refs.stats.heightInMeters;
+                if (heightInMeters < configAltitudeMinHeight.Value)
+                {
+                    return "";
+                }
+                return $"Altitude: {Math.Floor(localChar.refs.stats.heightInUnits)} ({Math.Floor(heightInMeters)}M)";
             };
             textToCleanup.AddItem(altitudeText);
         }
